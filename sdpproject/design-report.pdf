@@ -1,0 +1,197 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Length 2346 >>
+stream
+0.12 0.22 0.34 rg
+0 760 612 32 re f
+1 1 1 rg
+BT /F2 9 Tf 58 771 Td (CAMPUS LIBRARY | DESIGN REPORT) Tj ET
+0 0 0 rg
+BT /F2 17 Tf 58 742 Td (CAMPUS LIBRARY CIRCULATION) Tj ET
+BT /F2 12 Tf 58 706 Td (Design report | Software Design Patterns project) Tj ET
+BT /F1 9.5 Tf 58 688 Td (Scenario: Library services - borrowing, returning, searching, and reserving campus) Tj ET
+BT /F1 9.5 Tf 58 675 Td (library items.) Tj ET
+BT /F1 9.5 Tf 58 659 Td (Implementation: Java 17, Maven, in-memory console application.) Tj ET
+BT /F2 12 Tf 58 635 Td (1. Problem overview) Tj ET
+BT /F1 9.5 Tf 58 617 Td (A campus library needs a small, reliable circulation service that keeps its catalog and) Tj ET
+BT /F1 9.5 Tf 58 604 Td (loans consistent. Members should find books and reference materials, borrow available) Tj ET
+BT /F1 9.5 Tf 58 591 Td (items, return their own loans, and request or cancel a reservation when an item is) Tj ET
+BT /F1 9.5 Tf 58 578 Td (unavailable. Student and faculty members have distinct borrowing limits and loan) Tj ET
+BT /F1 9.5 Tf 58 565 Td (periods. Interested components need timely updates when circulation changes.) Tj ET
+BT /F2 12 Tf 58 541 Td (Goals and boundaries) Tj ET
+BT /F1 9.5 Tf 58 523 Td (The application supplies a catalog, two member categories, borrow and return operations,) Tj ET
+BT /F1 9.5 Tf 58 510 Td (reservation lifecycle, search, current-loan views, clear rejection of invalid actions,) Tj ET
+BT /F1 9.5 Tf 58 497 Td (and a repeatable demonstration. It intentionally uses in-memory data: authentication,) Tj ET
+BT /F1 9.5 Tf 58 484 Td (fines, databases, networking, and real notification delivery are outside scope. A fixed) Tj ET
+BT /F1 9.5 Tf 58 471 Td (demonstration clock makes loan dates reproducible.) Tj ET
+BT /F2 12 Tf 58 447 Td (Design approach) Tj ET
+BT /F1 9.5 Tf 58 429 Td (The implementation favors small domain types and focused registries over one all-purpose) Tj ET
+BT /F1 9.5 Tf 58 416 Td (data object. LibraryService is the application-facing circulation facade; it coordinates) Tj ET
+BT /F1 9.5 Tf 58 403 Td (registries, applies policies, enforces invariants, and publishes events. The MVC console) Tj ET
+BT /F1 9.5 Tf 58 390 Td (controller drives meaningful commands while the view only renders results.) Tj ET
+0.4 0.4 0.4 rg
+BT /F1 8 Tf 58 30 Td (Library Design Report | Page 1 of 4) Tj ET
+endstream
+endobj
+2 0 obj
+<< /Length 2735 >>
+stream
+0.12 0.22 0.34 rg
+0 760 612 32 re f
+1 1 1 rg
+BT /F2 9 Tf 58 771 Td (CAMPUS LIBRARY | DESIGN REPORT) Tj ET
+0 0 0 rg
+BT /F2 17 Tf 58 742 Td (2. DESIGN PROBLEMS AND REQUIRED PATTERNS) Tj ET
+BT /F2 12 Tf 58 706 Td (Problem 1 - Separate interaction from circulation rules \(MVC\)) Tj ET
+BT /F1 9.5 Tf 58 688 Td (A console should not own borrowing rules, and the service should not print UI text.) Tj ET
+BT /F1 9.5 Tf 58 675 Td (LibraryController selects actions and calls the model-facing LibraryService; ConsoleView) Tj ET
+BT /F1 9.5 Tf 58 662 Td (renders catalog entries, outcomes, loans, reservations, notices, and the activity log.) Tj ET
+BT /F1 9.5 Tf 58 649 Td (The model consists of LibraryService and its domain entities and registries. The) Tj ET
+BT /F1 9.5 Tf 58 636 Td (runnable sequence exercises all three roles.) Tj ET
+BT /F2 12 Tf 58 612 Td (Problem 2 - Membership categories vary \(Strategy\)) Tj ET
+BT /F1 9.5 Tf 58 594 Td (Loan duration and concurrent-loan limits must vary without conditional policy code) Tj ET
+BT /F1 9.5 Tf 58 581 Td (spreading through circulation operations. BorrowingPolicy is the strategy contract;) Tj ET
+BT /F1 9.5 Tf 58 568 Td (StudentBorrowingPolicy supplies 14 days and a three-loan limit, while) Tj ET
+BT /F1 9.5 Tf 58 555 Td (FacultyBorrowingPolicy supplies 28 days and a five-loan limit. Member holds its selected) Tj ET
+BT /F1 9.5 Tf 58 542 Td (policy. The same LibraryService.borrow operation invokes either strategy and uses its) Tj ET
+BT /F1 9.5 Tf 58 529 Td (result.) Tj ET
+BT /F2 12 Tf 58 505 Td (Problem 3 - Multiple independent reactions \(Observer\)) Tj ET
+BT /F1 9.5 Tf 58 487 Td (A circulation operation should not know how each interested component handles changes.) Tj ET
+BT /F1 9.5 Tf 58 474 Td (LibraryService publishes LibraryEvent values to LibraryObserver subscribers.) Tj ET
+BT /F1 9.5 Tf 58 461 Td (MemberNoticeObserver stores member-facing notices; ActivityLogObserver independently) Tj ET
+BT /F1 9.5 Tf 58 448 Td (stores audit entries. Both receive borrow, return, reservation, ready-for-pickup, and) Tj ET
+BT /F1 9.5 Tf 58 435 Td (cancellation events. Neither observer is called directly by the other.) Tj ET
+BT /F2 12 Tf 58 411 Td (Shared validation and state) Tj ET
+BT /F1 9.5 Tf 58 393 Td (The model rejects duplicate IDs, unknown members or items, unavailable-item borrowing,) Tj ET
+BT /F1 9.5 Tf 58 380 Td (repeat reservations, and returns without an active loan. Item availability is) Tj ET
+BT /F1 9.5 Tf 58 367 Td (represented as AVAILABLE, ON_LOAN, or ON_HOLD, so returning an item with a reservation) Tj ET
+BT /F1 9.5 Tf 58 354 Td (does not expose it to another borrower.) Tj ET
+0.4 0.4 0.4 rg
+BT /F1 8 Tf 58 30 Td (Library Design Report | Page 2 of 4) Tj ET
+endstream
+endobj
+3 0 obj
+<< /Length 3034 >>
+stream
+0.12 0.22 0.34 rg
+0 760 612 32 re f
+1 1 1 rg
+BT /F2 9 Tf 58 771 Td (CAMPUS LIBRARY | DESIGN REPORT) Tj ET
+0 0 0 rg
+BT /F2 17 Tf 58 742 Td (3. INTEGRATION AND ADDITIONAL PATTERNS) Tj ET
+BT /F2 12 Tf 58 706 Td (Problem 4 - Represent user actions as reusable requests \(Command\)) Tj ET
+BT /F1 9.5 Tf 58 688 Td (The controller should route several distinct operations without embedding each operation) Tj ET
+BT /F1 9.5 Tf 58 675 Td (implementation. LibraryCommand defines execute\(LibraryService\); BorrowCommand,) Tj ET
+BT /F1 9.5 Tf 58 662 Td (ReturnCommand, ReserveCommand, and CancelReservationCommand each carry the relevant) Tj ET
+BT /F1 9.5 Tf 58 649 Td (member/item identifiers and invoke the facade. The controller submits these command) Tj ET
+BT /F1 9.5 Tf 58 636 Td (objects for successful and rejected cases in the demonstration.) Tj ET
+BT /F2 12 Tf 58 612 Td (Problem 5 - Make loan lifecycle transitions explicit \(State\)) Tj ET
+BT /F1 9.5 Tf 58 594 Td (A boolean returned flag would leave lifecycle-specific behavior scattered through the) Tj ET
+BT /F1 9.5 Tf 58 581 Td (service. LoanState defines state behavior; ActiveLoanState accepts a return and) Tj ET
+BT /F1 9.5 Tf 58 568 Td (transitions the Loan to ReturnedLoanState. ReturnedLoanState rejects another return and) Tj ET
+BT /F1 9.5 Tf 58 555 Td (reports that the loan is no longer active. LoanRegistry uses this state when finding) Tj ET
+BT /F1 9.5 Tf 58 542 Td (loans and counting current member loans; the demo visibly attempts an invalid second) Tj ET
+BT /F1 9.5 Tf 58 529 Td (return.) Tj ET
+BT /F2 12 Tf 58 505 Td (Problem 6 - Coordinate circulation collaborators \(Facade\)) Tj ET
+BT /F1 9.5 Tf 58 487 Td (Borrowing or returning affects more than one object and must publish one coherent event.) Tj ET
+BT /F1 9.5 Tf 58 474 Td (LibraryService provides the simple circulation interface while delegating storage to) Tj ET
+BT /F1 9.5 Tf 58 461 Td (Catalog, MemberRegistry, LoanRegistry, and ReservationRegistry. It validates requests,) Tj ET
+BT /F1 9.5 Tf 58 448 Td (updates item/loan/reservation states, applies the selected strategy, and notifies) Tj ET
+BT /F1 9.5 Tf 58 435 Td (observers. The controller does not need registry internals.) Tj ET
+BT /F2 12 Tf 58 411 Td (Pattern roles at a glance) Tj ET
+BT /F1 9.5 Tf 58 393 Td (MVC: LibraryController / ConsoleView / LibraryService and domain model. Strategy:) Tj ET
+BT /F1 9.5 Tf 58 380 Td (BorrowingPolicy and its student/faculty implementations, selected by Member. Observer:) Tj ET
+BT /F1 9.5 Tf 58 367 Td (LibraryObserver with member notice and activity-log subscribers. Command: LibraryCommand) Tj ET
+BT /F1 9.5 Tf 58 354 Td (and four concrete action commands. State: LoanState, ActiveLoanState, ReturnedLoanState,) Tj ET
+BT /F1 9.5 Tf 58 341 Td (and Loan. Facade: LibraryService over the four registries and event subscribers. All six) Tj ET
+BT /F1 9.5 Tf 58 328 Td (patterns participate in the same circulation flow.) Tj ET
+0.4 0.4 0.4 rg
+BT /F1 8 Tf 58 30 Td (Library Design Report | Page 3 of 4) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Length 2903 >>
+stream
+0.12 0.22 0.34 rg
+0 760 612 32 re f
+1 1 1 rg
+BT /F2 9 Tf 58 771 Td (CAMPUS LIBRARY | DESIGN REPORT) Tj ET
+0 0 0 rg
+BT /F2 17 Tf 58 742 Td (4. RUNNING THE DEMO AND TEAM) Tj ET
+BT /F2 12 Tf 58 706 Td (Build and run) Tj ET
+BT /F1 9.5 Tf 58 688 Td (Requires Java 17 or newer and Maven. From the project root run:) Tj ET
+BT /F1 9.5 Tf 58 672 Td (mvn clean compile) Tj ET
+BT /F1 9.5 Tf 58 656 Td (java -cp target/classes edu.campus.library.Main) Tj ET
+BT /F1 9.5 Tf 58 640 Td (The Maven project can also be opened as an existing project in NetBeans. No third-party) Tj ET
+BT /F1 9.5 Tf 58 627 Td (runtime libraries, database, or network access are required.) Tj ET
+BT /F2 12 Tf 58 603 Td (Exact demonstration sequence) Tj ET
+BT /F1 9.5 Tf 58 585 Td (1. Register S-001 \(student\) and F-001 \(faculty\); add B-101, B-102, and R-201.) Tj ET
+BT /F1 9.5 Tf 58 569 Td (2. Search titles for design and list the catalog.) Tj ET
+BT /F1 9.5 Tf 58 553 Td (3. Borrow B-101 as student and B-102 as faculty; observe their different due dates.) Tj ET
+BT /F1 9.5 Tf 58 537 Td (4. Attempt unavailable B-101 as faculty and a return as the wrong member; both are) Tj ET
+BT /F1 9.5 Tf 58 524 Td (rejected.) Tj ET
+BT /F1 9.5 Tf 58 508 Td (5. Reserve B-101 for faculty, then return it as the student; it becomes ON_HOLD and) Tj ET
+BT /F1 9.5 Tf 58 495 Td (READY_FOR_PICKUP.) Tj ET
+BT /F1 9.5 Tf 58 479 Td (6. Attempt a second return; the returned loan state rejects the invalid transition.) Tj ET
+BT /F1 9.5 Tf 58 463 Td (7. Inspect member notices and the independent activity log.) Tj ET
+BT /F1 9.5 Tf 58 447 Td (8. Cancel the ready reservation; B-101 becomes AVAILABLE.) Tj ET
+BT /F2 12 Tf 58 423 Td (Team and contribution allocation) Tj ET
+BT /F1 9.5 Tf 58 405 Td (Team ID: not supplied in the brief. Members: Rewan Abdo Mohamed Ameen \(2300239\); Zeyad) Tj ET
+BT /F1 9.5 Tf 58 392 Td (Saied Zakria \(2300248\); Nouran Awad Mohamed \(2301010\); Abdelrahman Khaled Abdallah) Tj ET
+BT /F1 9.5 Tf 58 379 Td (\(2300405\); Ali Said Abdelhamid Khalil \(2300227\). The assignment brief supplied no actual) Tj ET
+BT /F1 9.5 Tf 58 366 Td (contribution history. Suggested allocation, to be confirmed or edited: Rewan -) Tj ET
+BT /F1 9.5 Tf 58 353 Td (catalog/member domain; Zeyad - policies and loan lifecycle; Nouran - event/observer) Tj ET
+BT /F1 9.5 Tf 58 340 Td (components; Abdelrahman - commands and facade; Ali - MVC integration and documentation.) Tj ET
+BT /F2 12 Tf 58 316 Td (Constraints) Tj ET
+BT /F1 9.5 Tf 58 298 Td (Reservations are single-holder per item in this compact demonstration. Notifications are) Tj ET
+BT /F1 9.5 Tf 58 285 Td (recorded locally, not sent externally. The in-memory design resets on each run;) Tj ET
+BT /F1 9.5 Tf 58 272 Td (persistence and authentication are deliberately not part of this course-sized example.) Tj ET
+0.4 0.4 0.4 rg
+BT /F1 8 Tf 58 30 Td (Library Design Report | Page 4 of 4) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [8 0 R 9 0 R 10 0 R 11 0 R] /Count 4 >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 1 0 R >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 2 0 R >>
+endobj
+10 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 3 0 R >>
+endobj
+11 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>
+endobj
+12 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000002412 00000 n 
+0000005198 00000 n 
+0000008283 00000 n 
+0000011237 00000 n 
+0000011307 00000 n 
+0000011382 00000 n 
+0000011459 00000 n 
+0000011595 00000 n 
+0000011731 00000 n 
+0000011868 00000 n 
+0000012005 00000 n 
+trailer
+<< /Size 13 /Root 12 0 R >>
+startxref
+12055
+%%EOF
