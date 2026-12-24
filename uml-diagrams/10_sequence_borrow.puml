@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title Borrow an item (Command, Facade, Strategy, State, Observer)
+participant LibraryController as C
+participant CommandInvoker as I
+participant BorrowCommand as B
+participant LibraryService as S
+participant BorrowingPolicy as P
+participant LibraryItem as It
+participant LoanRegistry as L
+participant LibraryEventPublisher as E
+participant LibraryObserver as O
+C -> I : run(command)
+I -> B : execute(library)
+B -> S : borrow(memberId, itemId)
+S -> L : countActiveForMember(memberId)
+L --> S : activeLoans
+S -> P : findViolation(item, activeLoans)
+P --> S : Optional<String>
+alt policy violation
+  S --> C : LibraryOperationException (not recorded)
+else allowed
+  S -> It : borrow(memberId)
+  note right of It : the current ItemState allows\nit or throws IllegalStateException
+  opt member had a READY_FOR_PICKUP reservation
+    S -> S : reservation.markFulfilled()
+  end
+  S -> P : getLoanPeriodDays(item)
+  S -> L : create(memberId, itemId, date, days)
+  L --> S : loan
+  S -> E : publish(LOAN_CREATED)
+  E -> O : onLibraryEvent(event)
+  S --> B : loan
+  B --> I : message
+  I -> I : history.push(command)
+  I --> C : message
+end
+@enduml

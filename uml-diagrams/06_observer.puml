@@ -1,0 +1,55 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title Observer - circulation events
+class LibraryService <<Event source>> {
+  + addObserver(observer)
+}
+class LibraryEventPublisher <<Subject>> {
+  - observers : List<LibraryObserver>
+  + addObserver(observer)
+  + publish(event)
+}
+interface LibraryObserver <<Observer>> {
+  + onLibraryEvent(event)
+}
+class MemberNoticeObserver <<ConcreteObserver>> {
+  - notices : List<String>
+  + getNotices() : List<String>
+}
+class ActivityLogObserver <<ConcreteObserver>> {
+  - entries : List<String>
+  + getEntries() : List<String>
+}
+class LibraryEvent <<record>> {
+  type : LibraryEventType
+  memberId : String
+  itemId : String
+  description : String
+}
+enum LibraryEventType {
+  LOAN_CREATED
+  LOAN_RETURNED
+  RESERVATION_CREATED
+  RESERVATION_READY
+  RESERVATION_CANCELLED
+}
+LibraryService *-- "1" LibraryEventPublisher
+LibraryService ..> LibraryEvent : <<create>>
+LibraryEventPublisher o-- "0..*" LibraryObserver : notifies
+LibraryEventPublisher ..> LibraryEvent : publishes
+LibraryObserver <|.. MemberNoticeObserver
+LibraryObserver <|.. ActivityLogObserver
+LibraryEvent --> LibraryEventType
+@enduml

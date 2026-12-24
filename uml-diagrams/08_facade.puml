@@ -1,0 +1,54 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title Facade - LibraryService
+class LibraryController <<Client>>
+class "Library commands" as Cmds <<Client>>
+class LibraryService <<Facade>> {
+  + registerMember(member)
+  + addItem(item)
+  + searchCatalog(query)
+  + listCatalog()
+  + listLoans(memberId)
+  + listActiveLoans(memberId)
+  + listReservations()
+  + borrow(memberId, itemId)
+  + returnItem(memberId, itemId)
+  + requestReservation(memberId, itemId)
+  + cancelReservation(memberId, itemId)
+  + addObserver(observer)
+}
+package "Subsystem" #FEF7E0 {
+  class Catalog
+  class MemberRegistry
+  class LoanRegistry
+  class ReservationRegistry
+  class LibraryEventPublisher
+  interface BorrowingPolicy
+  class LibraryItem
+  class Loan
+  class Reservation
+}
+LibraryController --> LibraryService
+Cmds ..> LibraryService
+LibraryService *-- Catalog
+LibraryService *-- MemberRegistry
+LibraryService *-- LoanRegistry
+LibraryService *-- ReservationRegistry
+LibraryService *-- LibraryEventPublisher
+LibraryService ..> BorrowingPolicy
+Catalog o-- LibraryItem
+LoanRegistry o-- Loan
+ReservationRegistry o-- Reservation
+@enduml

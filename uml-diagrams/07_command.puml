@@ -1,0 +1,59 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title Command - actions with history and undo
+class LibraryController <<Client>>
+class CommandInvoker <<Invoker>> {
+  - library : LibraryService
+  - history : Deque<LibraryCommand>
+  + run(command) : String
+  + undoLast() : String
+  + getHistory() : List<String>
+}
+interface LibraryCommand <<Command>> {
+  + execute(library) : String
+  + undo(library) : String
+  + describe() : String
+}
+class BorrowCommand <<ConcreteCommand>> {
+  memberId, itemId
+}
+class ReturnCommand <<ConcreteCommand>> {
+  memberId, itemId
+}
+class ReserveCommand <<ConcreteCommand>> {
+  memberId, itemId
+}
+class CancelReservationCommand <<ConcreteCommand>> {
+  memberId, itemId
+}
+class LibraryService <<Receiver>> {
+  + borrow()
+  + returnItem()
+  + requestReservation()
+  + cancelReservation()
+}
+LibraryController --> CommandInvoker : submits
+LibraryController ..> LibraryCommand : <<create>>
+CommandInvoker o-- "0..*" LibraryCommand : history
+CommandInvoker --> LibraryService
+LibraryCommand <|.. BorrowCommand
+LibraryCommand <|.. ReturnCommand
+LibraryCommand <|.. ReserveCommand
+LibraryCommand <|.. CancelReservationCommand
+BorrowCommand ..> LibraryService
+ReturnCommand ..> LibraryService
+ReserveCommand ..> LibraryService
+CancelReservationCommand ..> LibraryService
+@enduml

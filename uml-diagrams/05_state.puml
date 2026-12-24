@@ -1,0 +1,62 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title State - item and loan lifecycles
+class LibraryItem <<Context>> {
+  - state : ItemState
+  - heldForMemberId : String
+  + borrow(memberId)
+  + giveBack(waitingMemberId)
+  + requireReservable()
+  + releaseHold(nextMemberId)
+  ~ transitionTo(next, heldFor)
+}
+interface ItemState <<State>> {
+  + getStatus() : ItemStatus
+  + borrow(item, memberId)
+  + giveBack(item, waitingMemberId)
+  + requireReservable(item)
+  + releaseHold(item, nextMemberId)
+}
+class AvailableItemState <<ConcreteState>>
+class OnLoanItemState <<ConcreteState>>
+class OnHoldItemState <<ConcreteState>>
+class Loan <<Context>> {
+  - state : LoanState
+  - returnedOn : LocalDate
+  + returnOn(date)
+  + isActive() : boolean
+  ~ transitionToReturned(date)
+}
+interface LoanState <<State>> {
+  + getName() : String
+  + returnLoan(loan, date)
+  + isActive() : boolean
+}
+class ActiveLoanState <<ConcreteState>>
+class ReturnedLoanState <<ConcreteState>>
+LibraryItem --> "1" ItemState : state
+ItemState <|.. AvailableItemState
+ItemState <|.. OnLoanItemState
+ItemState <|.. OnHoldItemState
+AvailableItemState ..> OnLoanItemState : <<create>>
+OnLoanItemState ..> OnHoldItemState : <<create>>
+OnLoanItemState ..> AvailableItemState : <<create>>
+OnHoldItemState ..> OnLoanItemState : <<create>>
+OnHoldItemState ..> AvailableItemState : <<create>>
+Loan --> "1" LoanState : state
+LoanState <|.. ActiveLoanState
+LoanState <|.. ReturnedLoanState
+ActiveLoanState ..> Loan : transitionToReturned()
+@enduml

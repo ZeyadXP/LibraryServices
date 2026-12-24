@@ -1,0 +1,41 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title Return an item that has a waiting reservation
+participant CommandInvoker as I
+participant ReturnCommand as RC
+participant LibraryService as S
+participant LoanRegistry as L
+participant Loan as Ln
+participant ReservationRegistry as RR
+participant LibraryItem as It
+participant Reservation as R
+participant LibraryEventPublisher as E
+I -> RC : execute(library)
+RC -> S : returnItem(memberId, itemId)
+S -> L : requireForReturn(memberId, itemId)
+L --> S : loan
+S -> Ln : returnOn(today)
+note right of Ln : ActiveLoanState switches it to\nReturnedLoanState
+S -> RR : findNextWaiting(itemId)
+RR --> S : reservation
+S -> It : giveBack(waitingMemberId)
+note right of It : ON_LOAN becomes ON_HOLD
+S -> R : markReadyForPickup()
+S -> E : publish(LOAN_RETURNED)
+S -> E : publish(RESERVATION_READY)
+S --> RC : loan
+RC --> I : message
+I -> I : history.push(command)
+@enduml

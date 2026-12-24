@@ -1,0 +1,140 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+
+title Domain model with Strategy and State
+left to right direction
+
+class LibraryItem <<Context>> {
+  - id : String
+  - title : String
+  - type : ItemType
+  - state : ItemState
+  - heldForMemberId : String
+  + getStatus() : ItemStatus
+  + isAvailable() : boolean
+  + borrow(memberId)
+  + giveBack(waitingMemberId)
+  + requireReservable()
+  + releaseHold(nextMemberId)
+  ~ transitionTo(next, heldFor)
+}
+interface ItemState <<State>> {
+  + getStatus() : ItemStatus
+  + borrow(item, memberId)
+  + giveBack(item, waitingMemberId)
+  + requireReservable(item)
+  + releaseHold(item, nextMemberId)
+}
+class AvailableItemState <<ConcreteState>>
+class OnLoanItemState <<ConcreteState>>
+class OnHoldItemState <<ConcreteState>>
+enum ItemType {
+  BOOK
+  REFERENCE
+}
+enum ItemStatus {
+  AVAILABLE
+  ON_LOAN
+  ON_HOLD
+}
+class Member {
+  - id : String
+  - name : String
+  + getBorrowingPolicy() : BorrowingPolicy
+}
+class Reservation {
+  - id : String
+  - memberId : String
+  - itemId : String
+  - status : Status
+  + isOpen() : boolean
+  + markReadyForPickup()
+  + markFulfilled()
+  + cancel()
+}
+enum "Reservation.Status" as RS {
+  ACTIVE
+  READY_FOR_PICKUP
+  FULFILLED
+  CANCELLED
+}
+
+interface BorrowingPolicy <<Strategy>> {
+  + getName() : String
+  + getLoanPeriodDays(item) : int
+  + getMaximumActiveLoans() : int
+  + findViolation(item, activeLoans) : Optional<String>
+}
+class StudentBorrowingPolicy <<ConcreteStrategy>> {
+  14 days, max 3
+  no reference items
+}
+class FacultyBorrowingPolicy <<ConcreteStrategy>> {
+  28 days (reference: 3), max 5
+}
+
+class Loan <<Context>> {
+  - id : String
+  - memberId : String
+  - itemId : String
+  - borrowedOn : LocalDate
+  - dueDate : LocalDate
+  - returnedOn : LocalDate
+  - state : LoanState
+  + returnOn(date)
+  + isActive() : boolean
+  ~ transitionToReturned(date)
+}
+interface LoanState <<State>> {
+  + getName() : String
+  + returnLoan(loan, date)
+  + isActive() : boolean
+}
+class ActiveLoanState <<ConcreteState>>
+class ReturnedLoanState <<ConcreteState>> {
+  returnLoan() throws
+}
+
+Member --> BorrowingPolicy : policy
+BorrowingPolicy <|.. StudentBorrowingPolicy
+BorrowingPolicy <|.. FacultyBorrowingPolicy
+LibraryItem --> ItemType
+ItemState --> ItemStatus
+LibraryItem --> ItemState : state
+ItemState <|.. AvailableItemState
+ItemState <|.. OnLoanItemState
+ItemState <|.. OnHoldItemState
+Reservation --> RS
+Loan --> LoanState : state
+LoanState <|.. ActiveLoanState
+LoanState <|.. ReturnedLoanState
+ActiveLoanState ..> Loan : transitionToReturned()
+Loan ..> ReturnedLoanState : <<create>>
+
+note bottom of LibraryItem
+  State: AVAILABLE -> ON_LOAN -> AVAILABLE or ON_HOLD.
+  ON_HOLD -> ON_LOAN (holder only), or the hold
+  passes to the next member / item becomes AVAILABLE.
+end note
+note bottom of Loan
+  State: ACTIVE -> RETURNED.
+  A returned loan rejects a second return.
+end note
+note bottom of BorrowingPolicy
+  Strategy: LibraryService.borrow() asks the
+  member's policy for violations and
+  the loan period.
+end note
+@enduml

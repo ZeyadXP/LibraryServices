@@ -1,0 +1,40 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title Lifecycles
+state "LibraryItem (State pattern)" as I {
+  [*] --> AVAILABLE
+  AVAILABLE --> ON_LOAN : borrow
+  ON_LOAN --> AVAILABLE : giveBack [no one waiting]
+  ON_LOAN --> ON_HOLD : giveBack [someone waiting]
+  ON_HOLD --> ON_LOAN : borrow [holder only]
+  ON_HOLD --> ON_HOLD : releaseHold [next member]
+  ON_HOLD --> AVAILABLE : releaseHold [queue empty]
+}
+state "Loan (State pattern)" as L {
+  [*] --> ACTIVE
+  ACTIVE --> RETURNED : returnOn(date)
+}
+state "Reservation (status enum)" as R {
+  state "ACTIVE" as RA
+  state "READY_FOR_PICKUP" as RP
+  state "FULFILLED" as RF
+  state "CANCELLED" as RC
+  [*] --> RA
+  RA --> RP : item returned
+  RP --> RF : holder borrows
+  RA --> RC : cancel
+  RP --> RC : cancel
+}
+@enduml

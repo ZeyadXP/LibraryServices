@@ -1,0 +1,60 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title MVC
+package "Controller" #E6F4EA {
+  class LibraryController <<Controller>> {
+    + runDemo()
+    - run(label, command)
+    - runUndo(label)
+  }
+  class CommandInvoker
+}
+package "View" #E8F0FE {
+  class ConsoleView <<View>> {
+    + heading(text)
+    + message(text)
+    + result(action, result)
+    + error(action, message)
+    + showItems(items)
+    + showLoans(loans)
+    + showReservations(reservations)
+    + showLines(lines)
+    + showNotices(observer)
+    + showActivityLog(observer)
+  }
+}
+package "Model" #FEF7E0 {
+  class LibraryService <<Model entry point>>
+  class LibraryItem
+  class Loan
+  class Reservation
+  class MemberNoticeObserver
+  class ActivityLogObserver
+}
+LibraryController --> ConsoleView : renders
+LibraryController --> LibraryService : queries
+LibraryController --> CommandInvoker : commands
+CommandInvoker --> LibraryService
+LibraryController --> MemberNoticeObserver
+LibraryController --> ActivityLogObserver
+ConsoleView ..> LibraryItem : displays
+ConsoleView ..> Loan : displays
+ConsoleView ..> Reservation : displays
+ConsoleView ..> MemberNoticeObserver : reads
+ConsoleView ..> ActivityLogObserver : reads
+LibraryService ..> LibraryItem
+LibraryService ..> Loan
+LibraryService ..> Reservation
+@enduml

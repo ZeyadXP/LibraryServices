@@ -1,0 +1,99 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+
+title Campus Library Circulation – Overview (MVC boundaries and pattern roles)
+top to bottom direction
+
+package "VIEW  (MVC)" #E8F0FE {
+  class ConsoleView <<View>>
+}
+package "CONTROLLER  (MVC)" #E6F4EA {
+  class LibraryController <<Controller>>
+  class CommandInvoker <<Invoker>>
+  interface LibraryCommand <<Command>>
+  class BorrowCommand <<ConcreteCommand>>
+  class ReturnCommand <<ConcreteCommand>>
+  class ReserveCommand <<ConcreteCommand>>
+  class CancelReservationCommand <<ConcreteCommand>>
+}
+package "MODEL  (MVC)" #FEF7E0 {
+  class LibraryService <<Facade>>
+  class Catalog
+  class MemberRegistry
+  class LoanRegistry
+  class ReservationRegistry
+  class LibraryItem <<State Context>>
+  class Member
+  class Loan <<State Context>>
+  class Reservation
+  interface ItemState <<State>>
+  class AvailableItemState
+  class OnLoanItemState
+  class OnHoldItemState
+  interface LoanState <<State>>
+  class ActiveLoanState
+  class ReturnedLoanState
+  interface BorrowingPolicy <<Strategy>>
+  class StudentBorrowingPolicy
+  class FacultyBorrowingPolicy
+  class LibraryEventPublisher <<Subject>>
+  interface LibraryObserver <<Observer>>
+  class MemberNoticeObserver
+  class ActivityLogObserver
+  class LibraryEvent <<Event>>
+}
+
+LibraryController --> ConsoleView : renders
+LibraryController --> CommandInvoker
+LibraryController --> LibraryService : queries
+CommandInvoker --> LibraryCommand
+CommandInvoker --> LibraryService : receiver
+LibraryCommand <|.. BorrowCommand
+LibraryCommand <|.. ReturnCommand
+LibraryCommand <|.. ReserveCommand
+LibraryCommand <|.. CancelReservationCommand
+LibraryService *-- Catalog
+LibraryService *-- MemberRegistry
+LibraryService *-- LoanRegistry
+LibraryService *-- ReservationRegistry
+LibraryService *-- LibraryEventPublisher
+LibraryEventPublisher o-- LibraryObserver
+LibraryEventPublisher ..> LibraryEvent : publishes
+Catalog o-- LibraryItem
+MemberRegistry o-- Member
+LoanRegistry o-- Loan
+ReservationRegistry o-- Reservation
+Member --> BorrowingPolicy
+LibraryItem --> ItemState
+Loan --> LoanState
+LoanState <|.. ActiveLoanState
+LoanState <|.. ReturnedLoanState
+ItemState <|.. AvailableItemState
+ItemState <|.. OnLoanItemState
+ItemState <|.. OnHoldItemState
+BorrowingPolicy <|.. StudentBorrowingPolicy
+BorrowingPolicy <|.. FacultyBorrowingPolicy
+LibraryObserver <|.. MemberNoticeObserver
+LibraryObserver <|.. ActivityLogObserver
+LibraryController --> MemberNoticeObserver
+LibraryController --> ActivityLogObserver
+LibraryController ..> LibraryCommand : <<create>>
+ConsoleView ..> MemberNoticeObserver : reads
+ConsoleView ..> ActivityLogObserver : reads
+
+legend right
+  Six patterns: MVC, Strategy, Observer, Command, State, Facade
+endlegend
+@enduml

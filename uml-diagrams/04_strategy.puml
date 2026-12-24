@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A040
+hide empty members
+title Strategy - borrowing policies
+class LibraryService <<Client>> {
+  + borrow(memberId, itemId) : Loan
+}
+class Member <<Context>> {
+  - id : String
+  - name : String
+  - borrowingPolicy : BorrowingPolicy
+  + getBorrowingPolicy() : BorrowingPolicy
+}
+interface BorrowingPolicy <<Strategy>> {
+  + getName() : String
+  + getLoanPeriodDays(item) : int
+  + getMaximumActiveLoans() : int
+  + findViolation(item, activeLoans) : Optional<String>
+}
+class StudentBorrowingPolicy <<ConcreteStrategy>> {
+  14 days, max 3 loans
+  no reference items
+}
+class FacultyBorrowingPolicy <<ConcreteStrategy>> {
+  28 days (reference: 3)
+  max 5 loans
+}
+class LibraryItem
+LibraryService ..> Member : looks up
+LibraryService ..> BorrowingPolicy : uses
+Member --> "1" BorrowingPolicy : policy
+BorrowingPolicy <|.. StudentBorrowingPolicy
+BorrowingPolicy <|.. FacultyBorrowingPolicy
+BorrowingPolicy ..> LibraryItem : checks
+@enduml
